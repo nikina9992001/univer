@@ -1,0 +1,69 @@
+/* Основные стили */
+body {
+    margin: 0;
+    font-weight: bold;
+    font-family: 'Arial', sans-serif;
+    color: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    flex-direction: column;
+    position: relative;
+    /* Добавляем градиент затемнения */
+    background: linear-gradient(to top right, #aeaeae, white);
+  }
+  
+  /* Добавляем надпись на фоне */
+  body::before {
+    content: "BPM Admins";
+    font-size: 23vw; /* 30% от ширины экрана */
+    position: absolute;
+    top: 50%;
+    left: 45%;
+    transform: translate(-50%, -50%);
+    opacity: 0.3; /* Прозрачность 80% */
+    z-index: -1;
+  }
+  
+  /* Стили для формы */
+  form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    border-radius: 30px;
+    background: linear-gradient(to top right, white, #aeaeae);
+    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2); /* Тень */
+    transform: translateY(+15px); /* Эффект левитации */
+  }
+  
+/* Стили для полей ввода */
+input[type="text"],
+input[type="password"] {
+  width: 90%;
+  padding: 15px;
+  margin-bottom: 10px; /* Увеличил отступ */
+  border: 1px solid #ccc; /* Добавляем рамку */
+  border-radius: 5px;
+}
+
+/* Стили для кнопки отправки */
+button[type="submit"] {
+  background-color: #a4a4a4;
+  color: #fff;
+  border: none;
+  padding: 10px 40px; /* Увеличил отступ */
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+button[type="submit"]:hover {
+  background-color: #7a7979;
+}
+
+/* Добавляем анимацию при нажатии на кнопку */
+button[type="submit"]:active {
+  transform: scale(0.95);
+}

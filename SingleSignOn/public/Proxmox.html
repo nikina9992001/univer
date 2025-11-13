@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" type="text/css" href="css/styleWindowProxmox.css">
+    <script>
+        window.onload = function() {
+            document.getElementById('leftPanel').style.display = 'none';
+            document.getElementById('rightPanel').style.display = 'none';
+            document.getElementById('nestedPanelLeft').style.display = 'none';
+            for (var i = 1; i <= 5; i++) {
+                document.getElementById('nestedPanel' + i).style.display = 'none';
+            }
+        }
+
+        function togglePanel(panelId) {
+            var panel = document.getElementById(panelId);
+            if (panel.style.display === "none" || panel.style.display === "") {
+                panel.style.display = "block";
+            } else {
+                panel.style.display = "none";
+            }
+        }
+
+        function toggleBlock(blockId, panelId) {
+            var block = document.getElementById(blockId);
+            var panel = document.getElementById(panelId);
+            if (panel.style.display === "none" || panel.style.display === "") {
+                panel.style.display = "block";
+                block.classList.add("open");
+            } else {
+                panel.style.display = "none";
+                block.classList.remove("open");
+            }
+        }
+    </script>
+</head>
+<body>
+    <!-- Кнопка "назад" -->
+    <div id="backButton">
+        <img src="images/Back.png" alt="Назад" onclick="history.back()">
+    </div>
+
+    <!-- Остальные блоки -->
+    <div id="leftBlock" class="left-block">
+        <h2>Стенды</h2>
+        <button style="background: none; border: none;" onclick="toggleBlock('leftBlock', 'leftPanel')">
+            <img src="images/proxmox.png" class="icon">
+        </button>
+        <div id="leftPanel" class="panel">
+            <!-- Добавляем кнопку-ссылку -->
+            <a href="https://example.com" class="button-link">Заполнение ТШ</a>
+            <!-- Добавляем разворачивающийся блок с текстом -->
+            <button onclick="togglePanel('nestedPanelLeft')">Инструкция по заполнению ТШ</button>
+            <div id="nestedPanelLeft" class="nested-panel">
+                <p>Это вложенная панель внутри левого блока.</p>
+            </div>
+        </div>
+    
+    </div>
+    <div id="rightBlock" class="right-block">
+        <h2>Alerts</h2>
+        <button style="background: none; border: none;" onclick="toggleBlock('rightBlock', 'rightPanel')">
+            <img src="images/proxmox.png" class="icon">
+        </button>
+        <div id="rightPanel" class="panel">
+            <p>Выполнение запросов</p>
+            <button onclick="togglePanel('nestedPanel1')">Запрос 1</button>
+            <div id="nestedPanel1" class="nested-panel">
+                <p>Это вложенная панель 1 внутри правого блока.</p>
+            </div>
+            <button onclick="togglePanel('nestedPanel2')">Запрос 2</button>
+            <div id="nestedPanel2" class="nested-panel">
+                <p>Это вложенная панель 2 внутри правого блока.</p>
+            </div>
+            <button onclick="togglePanel('nestedPanel3')">Запрос 3</button>
+            <div id="nestedPanel3" class="nested-panel">
+                <p>Это вложенная панель 3 внутри правого блока.</p>
+            </div>
+            <button onclick="togglePanel('nestedPanel4')">Запрос 4</button>
+            <div id="nestedPanel4" class="nested-panel">
+                <p>Это вложенная панель 4 внутри правого блока.</p>
+            </div>
+            <button onclick="togglePanel('nestedPanel5')">Запрос 5</button>
+            <div id="nestedPanel5" class="nested-panel">
+                <p>Это вложенная панель 5 внутри правого блока.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

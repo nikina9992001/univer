@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Query Executor</title>
+    <link rel="stylesheet" type="text/css" href="css/styleWindowHuma.css">
+    <style>
+        .result-box {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-top: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+
+        /* Стиль для блоков запросов */
+        .query-block {
+            border: 2px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            
+        }
+        .query-block h3 {
+            margin-top: 0;
+        }
+        .query-block button {
+            margin-left: 10px;
+        }
+
+        /* Стиль для каждой кнопки запроса */
+
+        .query-button:hover {
+            background-color: #d9d9d9;
+        }
+        .query-block button {
+      margin-left: 10px; /* Смещение кнопок вправо */
+    }
+    </style>
+    <script>
+        window.onload = function() {
+            document.getElementById('leftPanel').style.display = 'none';
+            document.getElementById('rightPanel').style.display = 'none';
+            document.getElementById('nestedPanelLeft').style.display = 'none';
+            for (var i = 1; i <= 5; i++) {
+                document.getElementById('nestedPanel' + i).style.display = 'none';
+            }
+        }
+
+        function togglePanel(panelId) {
+            var panel = document.getElementById(panelId);
+            if (panel.style.display === "none" || panel.style.display === "") {
+                panel.style.display = "block";
+            } else {
+                panel.style.display = "none";
+            }
+        }
+
+        function toggleBlock(blockId, panelId) {
+            var block = document.getElementById(blockId);
+            var panel = document.getElementById(panelId);
+            if (panel.style.display === "none" || panel.style.display === "") {
+                panel.style.display = "block";
+                block.classList.add("open");
+            } else {
+                panel.style.display = "none";
+                block.classList.remove("open");
+            }
+        }
+
+        function executeAutomatedQuery(query) {
+            fetch('http://localhost:3001/query', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ query: query })
+            })
+            .then(response => response.json())
+            .then(data => {
+                displayResults(data);
+                window.queryResults = data; // Store data in a global variable for CSV download
+            })
+            .catch(error => {
+                document.getElementById('results').innerHTML = 'Error: ' + error.message;
+            });
+        }
+
+        function displayResults(data) {
+            if (!data || data.length === 0) {
+                document.getElementById('results').innerHTML = 'No results found.';
+                return;
+            }
+
+            let table = '<table><thead><tr>';
+            // Add table headers
+            for (let key in data[0]) {
+                table += `<th>${key}</th>`;
+            }
+            table += '</tr></thead><tbody>';
+            // Add table rows
+            data.forEach(row => {
+                table += '<tr>';
+                for (let key in row) {
+                    table += `<td>${row[key]}</td>`;
+                }
+                table += '</tr>';
+            });
+            table += '</tbody></table>';
+
+            document.getElementById('results').innerHTML = table;
+            document.getElementById('downloadCsv').style.display = 'block';
+        }
+
+        function downloadCSV() {
+            const data = window.queryResults;
+            if (!data || data.length === 0) {
+                alert('No data to download.');
+                return;
+            }
+
+            let csv = '';
+            // Add headers
+            const headers = Object.keys(data[0]).join(',');
+            csv += headers + '\n';
+            // Add rows
+            data.forEach(row => {
+                const values = Object.values(row).map(value => `"${value}"`).join(',');
+                csv += values + '\n';
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('hidden', '');
+            a.setAttribute('href', url);
+            a.setAttribute('download', 'results.csv');
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    </script>
+</head>
+<body>
+    <!-- Кнопка "назад" -->
+    <div id="backButton">
+        <img src="images/Back.png" alt="Назад" onclick="history.back()">
+    </div>
+
+    <div id="leftBlock" class="left-block">
+        <h2>Опросники</h2>
+        <button style="background: none; border: none;" onclick="toggleBlock('leftBlock', 'leftPanel')">
+            <img src="images/ha.png" class="icon">
+        </button>
+        <div id="leftPanel" class="panel">
+            <!-- Добавляем кнопку-ссылку -->
+            <a href="https://example.com" class="button-link">Заполнение Опроса</a>
+            <!-- Добавляем разворачивающийся блок с текстом -->
+            <button onclick="togglePanel('nestedPanelLeft')">Инструкция по заполнению Hurma</button>
+            <div id="nestedPanelLeft" class="nested-panel">
+                <p>Это вложенная панель внутри левого блока.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="rightBlock" class="right-block">
+        <h2>Администрирование Ha</h2>
+        <button style="background: none; border: none;" onclick="toggleBlock('rightBlock', 'rightPanel')">
+            <img src="images/haAdmins.png" class="icon">
+        </button>
+        <div id="rightPanel" class="panel">
+            <div class="result-box" id="results"></div>
+            <button id="downloadCsv" onclick="downloadCSV()" style="display: none;">Скачать CSV</button>
+            <p>SQL запросы</p>
+            
+            <div class="query-block">
+                <h3>Ручной запрос</h3>
+                <button class="query-button" onclick="togglePanel('nestedPanel1')">Ручной запрос</button>
+                <div id="nestedPanel1" class="nested-panel">
+                    <!-- SQL Query Executor Form -->
+                    <form id="queryForm">
+                        <h2>Введите запрос</h2>
+                        <textarea id="query" rows="10" cols="50" placeholder="Enter your SQL query here"></textarea><br>
+                        <button type="submit">Выполнить</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="query-block">
+                <h3>Просмотр таблиц</h3>
+                <button class="query-button" onclick="togglePanel('nestedPanel2')">Запрос 2</button>
+                <div id="nestedPanel2" class="nested-panel">
+                    <button onclick="executeAutomatedQuery('SELECT * FROM students;')">Тестовый запрос</button>
+                </div>
+            </div>
+
+            <div class="query-block">
+                <h3>Информация о пользователях и опросниках</h3>
+                <button class="query-button" onclick="togglePanel('nestedPanel3')">Запрос 3</button>
+                <div id="nestedPanel3" class="nested-panel">
+                    <button onclick="executeAutomatedQuery('SELECT * FROM teachers;')">Тестовый запрос</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('queryForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const query = document.getElementById('query').value;
+
+            fetch('http://localhost:3001/query', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ query: query })
+            })
+            .then(response => response.json())
+            .then(data => {
+                displayResults(data);
+                window.queryResults = data; // Store data in a global variable for CSV download
+            })
+            .catch(error => {
+                document.getElementById('results').innerHTML = 'Error: ' + error.message;
+            });
+        });
+    </script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Главная страница</title>
+    <link rel="stylesheet" type="text/css" href="css/styleWindowEngiroom.css">
+    <script>
+        window.onload = function() {
+            document.getElementById('leftPanel').style.display = 'none';
+            document.getElementById('rightPanel').style.display = 'none';
+            document.getElementById('nestedPanelLeft').style.display = 'none';
+            for (var i = 1; i <= 5; i++) {
+                document.getElementById('nestedPanel' + i).style.display = 'none';
+            }
+        }
+
+        function togglePanel(panelId) {
+            var panel = document.getElementById(panelId);
+            if (panel.style.display === "none" || panel.style.display === "") {
+                panel.style.display = "block";
+            } else {
+                panel.style.display = "none";
+            }
+        }
+
+        function toggleBlock(blockId, panelId) {
+            var block = document.getElementById(blockId);
+            var panel = document.getElementById(panelId);
+            if (panel.style.display === "none" || panel.style.display === "") {
+                panel.style.display = "block";
+                block.classList.add("open");
+            } else {
+                panel.style.display = "none";
+                block.classList.remove("open");
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <!-- Кнопка "назад" -->
+    <div id="backButton">
+        <img src="images/Back.png" alt="Назад" onclick="history.back()">
+    </div>
+
+    <div id="leftBlock" class="left-block">
+        <h2>Полезные ссылки</h2>
+        <button style="background: none; border: none;" onclick="toggleBlock('leftBlock', 'leftPanel')">
+            <img src="images/engiss.png" class="icon">
+        </button>
+        <div id="leftPanel" class="panel">
+            <!-- Добавляем кнопку-ссылку -->
+            <a href="https://example.com" class="button-link">Тут полезные ссылки</a>
+            <a href="https://example.com" class="button-link">Тут полезные ссылки</a>
+            <a href="https://example.com" class="button-link">Тут полезные ссылки</a>
+            <a href="https://example.com" class="button-link">Тут полезные ссылки</a>
+            <a href="https://example.com" class="button-link">Тут полезные ссылки</a>
+            <!-- Добавляем разворачивающийся блок с текстом -->
+            <button onclick="togglePanel('nestedPanelLeft')">Информация</button>
+            <div id="nestedPanelLeft" class="nested-panel">
+                <p>Это вложенная панель внутри левого блока.</p>
+            </div>
+        </div>
+    </div>
+    <div id="rightBlock" class="right-block">
+        
+        <h2>График дежурств</h2>
+        <button style="background: none; border: none;" onclick="toggleBlock('rightBlock', 'rightPanel')">
+            <img src="images/EngiroomTabls.png" class="icon">
+        </button>
+        <div id="rightPanel" class="panel">
+            <div class="color-palette">
+                <div style="background-color: red;" onclick="setColor('#ff0000')"></div>
+                <div style="background-color: yellow;" onclick="setColor('#ffff00')"></div>
+                <div style="background-color: lightgreen;" onclick="setColor('#90ee90')"></div>
+                <div style="background-color: green;" onclick="setColor('#008000')"></div>
+            </div>
+            <label for="colorPicker">Выберите цвет:</label>
+            <input type="color" id="colorPicker" name="colorPicker" value="#ff0000">
+            <h2 id="monthYear"></h2>
+            <select id="monthSelect" onchange="updateCalendar()"></select>
+            <select id="yearSelect" onchange="updateCalendar()"></select>
+            <table id="myTable"></table>
+            <script>
+                var table = document.getElementById("myTable");
+                var colorPicker = document.getElementById("colorPicker");
+                var monthYear = document.getElementById("monthYear");
+                var monthSelect = document.getElementById("monthSelect");
+                var yearSelect = document.getElementById("yearSelect");
+
+                var date = new Date();
+                var month = date.getMonth();
+                var year = date.getFullYear();
+                var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                var months = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+                var daysOfWeek = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+
+                for (var i = 0; i < months.length; i++) {
+                    var option = document.createElement("option");
+                    option.value = i;
+                    option.text = months[i];
+                    monthSelect.appendChild(option);
+                }
+
+                for (var i = year - 5; i <= year + 2; i++) {
+                    var option = document.createElement("option");
+                    option.value = i;
+                    option.text = i;
+                    yearSelect.appendChild(option);
+                }
+
+                monthSelect.value = month;
+                yearSelect.value = year;
+
+                function updateCalendar() {
+                    month = parseInt(monthSelect.value);
+                    year = parseInt(yearSelect.value);
+                    daysInMonth = new Date(year, month + 1, 0).getDate();
+                    monthYear.innerHTML = months[month] + ", " + year;
+                    while (table.rows.length > 0) {
+                        table.deleteRow(0);
+                    }
+                    var headerRow = table.insertRow(0);
+                    for (var i = 0; i < daysInMonth; i++) {
+                        var headerCell = headerRow.insertCell(i);
+                        var dayOfWeek = new Date(year, month, i + 1).getDay();
+                        headerCell.innerHTML = (i + 1) + "<br>" + daysOfWeek[dayOfWeek];
+                        if (dayOfWeek === 0 || dayOfWeek === 6) {
+                            headerCell.classList.add("weekend");
+                        }
+                    }
+
+                    for (var j = 0; j < 8; j++) {
+                        var row = table.insertRow(j + 1);
+                        for (var i = 0; i < daysInMonth; i++) {
+                            var cell = row.insertCell(i);
+                            var dayOfWeek = new Date(year, month, i + 1).getDay();
+                            if (dayOfWeek === 0 || dayOfWeek === 6) {
+                                cell.classList.add("weekend");
+                            }
+                            cell.onclick = function() {
+                                this.style.backgroundColor = colorPicker.value;
+                                saveChanges();
+                            }
+                            cell.ondblclick = function() {
+                                var val = prompt("Введите значение");
+                                this.innerHTML = val;
+                                saveChanges();
+                            }
+                        }
+                    }
+                }
+
+                function setColor(color) {
+                    colorPicker.value = color;
+                }
+
+                function saveChanges() {
+                    var tableData = [];
+                    for (var i = 0; i < table.rows.length; i++) {
+                        var row = table.rows[i];
+                        var rowData = [];
+                        for (var j = 0; j < row.cells.length; j++) {
+                            var cell = row.cells[j];
+                            rowData.push({
+                                innerHTML: cell.innerHTML,
+                                backgroundColor: cell.style.backgroundColor
+                            });
+                        }
+                        tableData.push(rowData);
+                    }
+                    // Отправляем данные на сервер для сохранения
+                    fetch('/save', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(tableData)
+                    });
+                }
+
+                function loadChanges() {
+                    // Запрашиваем данные с сервера
+                    fetch('/load')
+                        .then(response => response.json())
+                        .then(data => {
+                            for (var i = 0; i < data.length; i++) {
+                                var rowData = data[i];
+                                for (var j = 0; j < rowData.length; j++) {
+                                    var cellData = rowData[j];
+                                    var cell = table.rows[i].cells[j];
+                                    cell.innerHTML = cellData.innerHTML;
+                                    cell.style.backgroundColor = cellData.backgroundColor;
+                                }
+                            }
+                        });
+                }
+
+                window.onload = function() {
+                    updateCalendar();
+                    loadChanges();
+                }
+
+                updateCalendar();
+            </script>
+        </div>
+    </div>
+</body>
+</html>
